@@ -1,0 +1,194 @@
+\ProvidesPackage{macros}
+
+% Require packages
+\RequirePackage{amsmath,amssymb,amsthm}
+\RequirePackage{dsfont}
+\RequirePackage{bm,bbm}
+\RequirePackage{mathtools}
+\RequirePackage{hyperref}
+
+% mathbb letters
+\newcommand{\Abb}{\mathbb{A}}
+\newcommand{\Cbb}{\mathbb{C}}
+\newcommand{\Dbb}{\mathbb{D}}
+\newcommand{\Ebb}{\mathbb{E}}
+\newcommand{\Fbb}{\mathbb{F}}
+\newcommand{\Gbb}{\mathbb{G}}
+\newcommand{\Hbb}{\mathbb{H}}
+\newcommand{\Ibb}{\mathbb{I}}
+\newcommand{\Jbb}{\mathbb{J}}
+\newcommand{\Kbb}{\mathbb{K}}
+\newcommand{\Lbb}{\mathbb{L}}
+\newcommand{\Mbb}{\mathbb{M}}
+\newcommand{\Nbb}{\mathbb{N}}
+\newcommand{\Obb}{\mathbb{O}}
+\newcommand{\Pbb}{\mathbb{P}}
+\newcommand{\Qbb}{\mathbb{Q}}
+\newcommand{\Rbb}{\mathbb{R}}
+\newcommand{\Sbb}{\mathbb{S}}
+\newcommand{\Tbb}{\mathbb{T}}
+\newcommand{\Ubb}{\mathbb{U}}
+\newcommand{\Vbb}{\mathbb{V}}
+\newcommand{\Wbb}{\mathbb{W}}
+\newcommand{\Xbb}{\mathbb{X}}
+\newcommand{\Ybb}{\mathbb{Y}}
+\newcommand{\Zbb}{\mathbb{Z}}
+
+% mathcal letters
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cI}{\mathcal{I}}
+\newcommand{\cJ}{\mathcal{J}}
+\newcommand{\cK}{\mathcal{K}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\cN}{\mathcal{N}}
+\newcommand{\cO}{\mathcal{O}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cQ}{\mathcal{Q}}
+\newcommand{\cR}{\mathcal{R}}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\cT}{\mathcal{T}}
+\newcommand{\cU}{\mathcal{U}}
+\newcommand{\cV}{\mathcal{V}}
+\newcommand{\cW}{\mathcal{W}}
+\newcommand{\cX}{\mathcal{X}}
+\newcommand{\cY}{\mathcal{Y}}
+\newcommand{\cZ}{\mathcal{Z}}
+
+%% set ops
+% delimited
+\DeclareMathOperator*{\setI}{\bigcap}
+\DeclareMathOperator*{\setU}{\bigcup}
+% non-delimited
+\newcommand{\setD}{\setminus}
+\newcommand{\setDsym}{\bigtriangleup}
+
+% argmin/argmax/arginf/argsup as operators
+% with up/down limits
+\DeclareMathOperator*{\argmin}{argmin}
+\DeclareMathOperator*{\argmax}{argmax}
+\DeclareMathOperator*{\arginf}{arginf}
+\DeclareMathOperator*{\argsup}{argsup}
+
+% various shorthand macros
+\newcommand{\dist}{\mathbf{dist}}
+\newcommand{\proj}{\mathbf{proj}}
+\newcommand{\prox}{\mathbf{prox}}
+\newcommand{\grad}{\nabla}
+\newcommand{\conv}{\circledast}
+\newcommand{\convhull}{\mathrm{conv}}
+\newcommand{\iid}{\overset{\mathrm{i.i.d.}}{\sim}}
+% note: span is a latex primitive
+\newcommand{\vspan}{\mathbf{span}}
+\newcommand{\rank}{\mathbf{rank}}
+\newcommand{\tr}{\mathbf{Tr}}
+\newcommand{\sign}{\mathbf{sign}}
+\newcommand{\range}{\mathbf{range}}
+\newcommand{\tdef}{\triangleq}
+% middle bar, for use in delimited expressions like sets
+\newcommand{\mmid}{\ \middle| \ }
+% Positive semidefinite, positive definite cones
+\newcommand{\psd}[1]{\Sbb^{#1}_+}
+\newcommand{\pd}[1]{\Sbb^{#1}_{++}}
+% up/down arrows for limits
+\newcommand{\dto}{\downarrow}
+\newcommand{\uto}{\uparrow}
+\newcommand{\T}{\mathsf{T}}
+% unit ball
+\newcommand{\ball}{\mathbb{B}}
+% multiset
+\newcommand{\multo}{\rightrightarrows}
+% KL divergence
+\newcommand{\dkl}[2]{D_{\mathrm{KL}}\left({#1}\,\|\,{#2}\right)}
+
+% convergence symbols
+\newcommand{\asto}{\overset{\mathrm{a.s.}}{\longrightarrow}}
+\newcommand{\probto}{\overset{\Pbb}{\longrightarrow}}
+\newcommand{\lpto}[1]{\overset{L^{#1}}{\longrightarrow}}
+\newcommand{\weakto}{\overset{\mathrm{weak}}{\longrightarrow}}
+\newcommand{\normto}{\overset{\mathrm{norm}}{\longrightarrow}}
+
+% convex analysis
+\newcommand{\diag}{\mathbf{diag}}
+\newcommand{\gph}{\mathbf{gph}}
+\newcommand{\epi}{\mathbf{epi}}
+\newcommand{\dom}{\mathbf{dom}}
+\newcommand{\intr}[1]{\mathbf{int}\left( #1 \right)}
+\newcommand{\clos}[1]{\mathbf{cl}\left( #1 \right)}
+\newcommand{\relint}[1]{{#1}^{\circ}}
+
+% shorthands for parentheses / brackets
+\newcommand{\pars}[1]{\left( #1 \right)}
+\newcommand{\brks}[1]{\left[ #1 \right]}
+
+% macros for delimited expressions
+\newcommand{\expfun}[1]{\exp\left\{ {#1} \right\}}
+\newcommand{\trace}[1]{\tr \left( #1 \right)}
+% indicator function
+\newcommand{\1}{\mathds{1}}
+
+%%%%%%
+% The macros below used to be explicit about size, but often required
+% manual adjustments. With mathtools, these can be adjusted on the fly:
+% Example: $\norm{x}$ vs. $\norm[\Big]{x}$ vs. $\norm*{x}$.
+%          (unsized)      (sized as \Big)      (automatically sized)
+%%%%%%
+
+% Inner products
+\DeclarePairedDelimiter{\ip}{\langle}{\rangle}
+
+% Absolute values
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+
+% Norms
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\frobnorm}{\lVert}{\rVert_{\mathsf{F}}}
+\DeclarePairedDelimiter{\opnorm}{\lVert}{\rVert_{2}}
+
+% Set brackets
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+
+% Floors and ceilings
+\DeclarePairedDelimiter{\floor}{\lfloor}{\rfloor}
+\DeclarePairedDelimiter{\ceil}{\lceil}{\rceil}
+
+% differential in integrals
+\newcommand{\dd}[1]{\mathrm{d}{#1}}
+
+% expectation, probability and variance, with optional subscripts
+\newcommand{\expec}[2][]{
+	\ifx\\#1\\
+		\Ebb \left[ #2 \right]
+	\else
+		\Ebb_{#1} \left[ #2 \right]
+	\fi
+}
+\newcommand{\prob}[2][]{
+	\ifx\\#1\\
+		\Pbb \left( #2 \right)
+	\else
+		\Pbb_{#1} \left( #2 \right)
+	\fi
+}
+\newcommand{\var}[2][]{
+	\ifx\\#1\\
+		\mathrm{Var}_{#1}\left( #2 \right)
+	\else
+		\mathrm{Var}\left( #2 \right)
+	\fi
+}
+
+% partial fractions
+\newcommand{\pfrac}[2]{\frac{\partial #1}{\partial #2}}
+
+% matrices
+\newcommand{\pmx}[1]{\begin{pmatrix} #1 \end{pmatrix}}
+\newcommand{\bmx}[1]{\begin{bmatrix} #1 \end{bmatrix}}
+\newcommand{\Bmx}[1]{\begin{Bmatrix} #1 \end{Bmatrix}}

@@ -1,0 +1,479 @@
+
+\documentclass[12pt]{article}
+\usepackage[margin=0.9in]{geometry}
+
+\usepackage{macros}
+
+% Common AMS packages
+\usepackage{amsmath,amssymb,amsthm}
+
+\usepackage{graphicx}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{booktabs}
+% Use \cref{refname} to allow Latex to decide what it is referencing.
+\usepackage{cleveref}
+\hypersetup{hidelinks}
+\usepackage{float}
+% Bold font for captions
+\usepackage[labelfont=bf]{caption}
+
+% Common theorem environments
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+\newtheorem{assumption}{Assumption}
+
+% Bibliography
+\usepackage{natbib}
+
+\begin{document}
+
+{\parindent 0pt EE 596 -- First-order methods in optimization \hfill UW, Spring 2026 \vskip 0.2in
+}
+\parindent 0pt
+\parskip 6pt
+
+\begin{center}
+	\large \textbf{Final Project Report}
+\end{center}
+
+\rule{\textwidth}{1pt}
+
+\medskip
+
+\begin{center}
+	{\large \textbf{First-Order Denoising for Wearable Heart-Sound Monitoring}} \\[0.5em]
+Henry Mao \quad Jiayi Shao \quad Zechen Xu
+\end{center}
+
+\medskip
+
+
+%% -----------------------------------------------------------------------
+%% Abstract
+%% -----------------------------------------------------------------------
+\begin{abstract}
+This project studies first-order optimization methods for denoising wearable
+heart-sound recordings. We formulate a convex reconstruction objective with
+data fidelity, overlapping-group sparse derivative regularization, and an
+optional weak Huber penalty around a quiet heart-sound template. We derive a
+double-majorized restarted proximal-gradient method, called DMR-PG, whose core
+update uses only first differences, adjoint differences, sliding-window
+weights, gradients, and scalar proximal maps. We prove descent, global
+convergence, and a linear objective rate for the monotone core update. The
+reported experiments evaluate the Huber-free specialization. On real speaking
+data, DMR-PG reduces median RMS while retaining a 0.991 median envelope
+correlation with the bandpass input. In a controlled murmur example, it
+improves SNR by 5.80~dB and preserves 0.937 of cardiac-transient energy, while
+the moderate murmur waveform correlation of 0.424 shows that exact pathological
+texture recovery remains difficult.
+\end{abstract}
+
+
+%% -----------------------------------------------------------------------
+%% Section 1: Introduction
+%% -----------------------------------------------------------------------
+\section{Introduction}
+Wearable heart-sound monitoring is useful for long-term cardiac sensing, but
+daily recordings are much noisier than clinical auscultation. A chest sensor
+records the phonocardiogram (PCG), but it also picks up speech, walking
+artifacts, friction, and contact noise. The goal is to attenuate these
+interferences while preserving S1, S2, murmurs, and other structures that may
+be diagnostically meaningful \citep{liu2016}. This is therefore not ordinary
+audio denoising: a visually smoother waveform may have lost clinically useful
+transients.
+
+We use overlapping-group sparsity on the first derivative, a model previously
+used for edge-preserving signal and heart-sound denoising
+\citep{selesnick2013,chen2014group,deng2018heart}. The full formulation also
+allows a weak Huber penalty around a phase-aligned quiet template
+\citep{huber1964}. Because the available shoulder channel and quiet recordings
+do not provide a validated clean reference, all reported experiments set the
+reference weights to zero and evaluate the Huber-free specialization. Our main
+contributions are: (i) a convex denoising formulation for wearable heart
+sounds, (ii) a first-order DMR-PG algorithm with scalar coordinate updates,
+(iii) descent, convergence, and rate results for its monotone core, and
+(iv) separate evaluations on real recordings and synthetic murmurs with known
+ground truth.
+
+%% -----------------------------------------------------------------------
+%% Section 2: Problem Formulation
+%% -----------------------------------------------------------------------
+\section{Problem Formulation}
+
+Let \(N\) be the signal length and let \(x \in \Rbb^N\) be the
+denoised heart-sound signal. Let \(\tilde{y} \in \Rbb^N\) be the
+preprocessed chest recording after robust scaling and zero-phase bandpass
+filtering. Let \(D \in \Rbb^{(N-1)\times N}\) be the first-difference
+operator, \((Dx)_i=x_{i+1}-x_i\), \(i=1,\ldots,N-1\). Let \(K\) be the
+length of an overlapping derivative group. For \(u \in \Rbb^{N-1}\), define
+\(B_j u=(u_j,u_{j+1},\ldots,u_{j+K-1})\in\Rbb^K\). The number of groups is
+\(M=N-K\). We solve
+\begin{equation}
+	\min_{x \in \Rbb^N}
+	F_\epsilon(x)
+	=
+	\frac{1}{2}\norm{x-\tilde{y}}_2^2
+	+
+	\lambda_g G_\epsilon(Dx)
+	+
+	R(x),
+	\label{eq:main-objective}
+\end{equation}
+where
+\begin{equation}
+	G_\epsilon(u)=
+	\sum_{j=1}^{M}
+	\sqrt{\norm{B_j u}_2^2+\epsilon^2},
+	\qquad
+	R(x)=
+	\sum_{i=1}^{N} a_i \rho_\delta(x_i-z_i).
+	\label{eq:ogs-reference}
+\end{equation}
+Here \(z \in \Rbb^N\) is a phase-aligned quiet-reference signal, \(a_i \geq 0\) are reference weights, \(\lambda_g \geq 0\) controls the strength of the derivative group sparsity, and \(\epsilon>0\) is a smoothing parameter. The Huber penalty is
+\[
+	\rho_\delta(t)
+	=
+	\begin{cases}
+		\frac{1}{2}t^2, & |t| \leq \delta,\\
+		\delta |t| - \frac{1}{2}\delta^2, & |t| > \delta,
+	\end{cases}
+	\qquad
+	\rho_\delta'(t)=\min\{\delta,\max\{-\delta,t\}\}.
+\]
+The Huber reference term gives a soft pull toward the quiet template while
+still allowing large deviations when the data strongly supports them. The
+theory below covers this full model. In all reported experiments, however, we
+set \(a_i=0\), so \(R(x)=0\) and neither \(z\) nor \(\delta\) affects the
+reported reconstructions.
+
+\begin{assumption}
+	Throughout the analysis, we assume \(\epsilon>0\), \(\delta>0\), \(a_i\geq 0\), \(\lambda_g\geq 0\), and \(1\leq K \leq N-1\).
+\end{assumption}
+
+
+%% -----------------------------------------------------------------------
+%% Section 3: Methods / Algorithm
+%% -----------------------------------------------------------------------
+\section{Optimization Algorithm}
+DMR-PG first majorizes the overlapping-group term by a chain quadratic
+and then upper-bounds its tridiagonal curvature by a diagonal matrix. This
+produces scalar proximal updates rather than a linear-system solve. For an
+input \(q\), define
+\[
+\begin{aligned}
+u&=Dq,
+&
+c_j(q)&=\sqrt{\|B_j u\|_2^2+\epsilon^2},\\
+\omega_i(q)
+&=\sum_{j=\max(1,i-K+1)}^{\min(i,M)}\frac{1}{c_j(q)},
+&
+p_i(q)
+&=1+2\lambda_g\!\left(\omega_{i-1}(q)+\omega_i(q)\right),
+\end{aligned}
+\]
+where \(\omega_0(q)=\omega_N(q)=0\). The gradient of the quadratic
+majorizer and the resulting core map are
+\[
+g(q)=q-\tilde y+\lambda_gD^\top\!\left(\omega(q)\odot Dq\right),
+\]
+\[
+[\mathcal T(q)]_i=
+\prox_{\frac{a_i}{p_i(q)}\rho_\delta(\cdot-z_i)}
+\left(q_i-\frac{g_i(q)}{p_i(q)}\right),
+\qquad i=1,\ldots,N .
+\]
+The restarted implementation in \cref{alg:dmr-pg} uses an inertial trial
+inspired by accelerated proximal-gradient and restart methods
+\citep{parikh2014,beck2009fista,odonoghue2015}. It accepts the trial only when
+the true objective decreases; otherwise it falls back to the monotone core
+step.
+
+\begin{algorithm}[H]
+\caption{DMR--PG with monotone inertial safeguard}
+\label{alg:dmr-pg}
+\begin{algorithmic}[1]
+\Require $\tilde y,z\in\mathbb R^N$, $x^{-1}=x^0$, parameters, and
+         $\beta_k\in[0,1)$
+\For{$k=0,1,\ldots$}
+    \State $v^k=x^k+\beta_k(x^k-x^{k-1})$
+    \State $\bar x=\mathcal T(v^k)$
+    \If{$F_\epsilon(\bar x)\le F_\epsilon(x^k)$}
+        \State $x^{k+1}=\bar x$
+    \Else
+        \State $x^{k+1}=\mathcal T(x^k)$
+    \EndIf
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+%% -----------------------------------------------------------------------
+%% Section 4: Theoretical Analysis
+%% -----------------------------------------------------------------------
+\section{Convergence Analysis}
+Define the smooth part
+\[
+S_\epsilon(x)=\frac12\|x-\tilde y\|_2^2+\lambda_gG_\epsilon(Dx),
+\qquad F_\epsilon=S_\epsilon+R.
+\]
+The proof first majorizes the smoothed group penalty and then bounds the
+resulting chain curvature by a diagonal matrix \(P^k\).
+
+\begin{lemma}[Basic properties]
+Under Assumption~1, \(F_\epsilon\) is finite, coercive, and
+1-strongly convex. Therefore it has a unique minimizer \(x^\star\).
+\end{lemma}
+\begin{proof}
+The data-fidelity term is 1-strongly convex, while the smoothed group penalty
+and the Huber penalty are convex. Moreover,
+\[
+F_\epsilon(x)\geq \frac12\|x-\tilde y\|_2^2
+\geq \frac14\|x\|_2^2-\frac12\|\tilde y\|_2^2,
+\]
+so \(F_\epsilon\) is coercive.
+\end{proof}
+
+\begin{lemma}[Global surrogate]
+For the monotone core iterate \(x^k\), define
+\[
+Q_k(x)=R(x)+S_\epsilon(x^k)
++\left\langle\nabla S_\epsilon(x^k),x-x^k\right\rangle
++\frac12\|x-x^k\|_{P^k}^2.
+\]
+Then \(F_\epsilon(x)\leq Q_k(x)\) for all \(x\), with equality at \(x^k\).
+\end{lemma}
+\begin{proof}
+For \(\phi(r)=\sqrt{r+\epsilon^2}\), concavity gives
+\(\phi(r)\leq\phi(r^k)+\phi'(r^k)(r-r^k)\). Applying this bound to
+each \(\|B_jDx\|_2^2\) gives a weighted chain quadratic with Hessian
+\(I+\lambda_gD^\top W^kD\). The inequality
+\((a-b)^2\leq2a^2+2b^2\) then upper-bounds this Hessian by \(P^k\).
+Both bounds are tight at \(x^k\).
+\end{proof}
+
+\begin{theorem}[Convergence of the monotone core]
+Let \(x^{k+1}=\mathcal T(x^k)\), equivalently set \(\beta_k=0\) in
+\cref{alg:dmr-pg}. Then
+\[
+F_\epsilon(x^{k+1})\leq F_\epsilon(x^k),\qquad
+\sum_{k=0}^{\infty}\|x^{k+1}-x^k\|_2^2
+\leq2\bigl(F_\epsilon(x^0)-F_\epsilon(x^\star)\bigr),
+\]
+and \(x^k\to x^\star\).
+\end{theorem}
+\begin{proof}
+The core update minimizes \(Q_k\). Since \(P^k\succeq I\),
+\[
+F_\epsilon(x^k)-F_\epsilon(x^{k+1})
+\geq\frac12\|x^{k+1}-x^k\|_{P^k}^2
+\geq\frac12\|x^{k+1}-x^k\|_2^2.
+\]
+Summation gives finite squared steps. Coercivity bounds the iterates, and
+\(\epsilon>0\) uniformly bounds the surrogate weights. Passing to the limit
+in
+\[
+0=\nabla R(x^{k+1})+\nabla S_\epsilon(x^k)
++P^k(x^{k+1}-x^k)
+\]
+shows that every cluster point is stationary. Strong convexity makes this
+stationary point the unique minimizer, so the full sequence converges.
+\end{proof}
+
+The theorem is deliberately stated for the monotone core. The inertial
+safeguard in \cref{alg:dmr-pg} guarantees non-increasing objective values, but
+the sufficient-decrease proof above does not automatically apply to every
+accepted inertial trial.
+
+\begin{corollary}[Linear objective rate]
+Let
+\[
+I \preceq P^k \preceq \bar p I,
+\qquad
+\bar p=1+\frac{4\lambda_gK}{\epsilon}.
+\]
+Then the monotone core satisfies
+\[
+F_\epsilon(x^k)-F_\epsilon(x^\star)
+\le
+\left(1-\frac{1}{\bar p}\right)^k
+\bigl(F_\epsilon(x^0)-F_\epsilon(x^\star)\bigr).
+\]
+Consequently, reaching objective error at most \(\eta\) requires
+\(\mathcal O(\bar p\log(1/\eta))\) iterations.
+\end{corollary}
+\begin{proof}
+Because \(c_j^k\geq\epsilon\), each derivative coordinate belongs to at most
+\(K\) groups, which gives the stated upper bound on \(P^k\). Set
+\(\theta=1/\bar p\) and \(d=x^\star-x^k\). The minimizing property of the core
+update, convexity of \(R\), 1-strong convexity of \(S_\epsilon\), and
+\(P^k\preceq\bar pI\) give
+\[
+F_\epsilon(x^{k+1})
+\leq Q_k(x^k+\theta d)
+\leq(1-\theta)F_\epsilon(x^k)+\theta F_\epsilon(x^\star),
+\]
+where the negative strong-convexity term cancels the quadratic term because
+\(\theta=1/\bar p\). Rearranging and iterating proves the result.
+\end{proof}
+
+%% -----------------------------------------------------------------------
+%% Section 5: Experiments
+%% -----------------------------------------------------------------------
+\section{Experiments}
+\paragraph{Experimental protocol.}
+We separate the evaluation into real recordings without a clean target and
+controlled murmur simulations with known ground truth. The real dataset
+contains two resting recordings (467 and 312~s), two walking recordings
+(116 and 125~s), and one speaking recording (362~s), all sampled at 4~kHz.
+The second resting recording is excluded from status-level aggregation because
+0.0654\% of its chest samples reach the ADC limits. Each chest recording is
+winsorized at the 99.5th amplitude percentile, scaled by the 99th percentile,
+and filtered with a fourth-order zero-phase 25--150~Hz Butterworth bandpass.
+The final experiments use the Huber-free model \(a_i=0\), with
+\(\lambda_g=0.04\), \(K=32\), \(\epsilon=10^{-3}\), and at most 60
+iterations. The operating point was selected on separate synthetic calibration
+cases rather than tuned on the examples shown below.
+
+\paragraph{Real recordings.}
+\Cref{fig:real-speaking} shows the speaking window beginning at 290~s. In the
+left panel, transient complexes near 0.95, 1.6, 2.2, 2.8, and 3.5~s remain at
+the same times after DMR-PG, while the lower-amplitude fluctuations between
+them are reduced. The raw ADC row and the two processed rows use different
+amplitude scales, so the figure supports a timing and background comparison,
+not a direct raw-to-output amplitude comparison. In the right panel, the
+25--150~Hz bandpass removes most energy outside the PCG band, and DMR-PG
+further reduces diffuse in-band energy while retaining localized vertical
+events.
+
+The same pattern is present in the 36 non-overlapping 10~s speaking segments:
+relative to bandpass-only, DMR-PG has a median RMS ratio of 0.810, waveform
+correlation of 0.965, and envelope correlation of 0.991. Median periodicity
+changes only from 0.294 to 0.303. These numbers support a cautious claim of
+attenuation with high input-envelope retention. They do not establish SNR
+improvement or clinical event preservation because no clean signal or expert
+labels are available.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.49\linewidth]{speaking_1_04_half_window_4s_timeseries.png}
+\hfill
+\includegraphics[width=0.49\linewidth]{speaking_1_05_full_window_8s_spectrogram.png}
+\caption{Representative speaking data beginning at 290~s. Left: raw chest ADC
+samples and the two processed signals over 4~s; the raw and processed rows have
+different vertical scales. Right: spectrograms over the corresponding 8~s
+window. DMR-PG reduces inter-event and diffuse in-band energy while the main
+transient times remain visible.}
+\label{fig:real-speaking}
+\end{figure}
+
+\paragraph{Ground-truth murmur simulation.}
+The synthetic generator combines S1/S2 transients with an AR(12) murmur
+texture fitted from labeled CirCor DigiScope intervals
+\citep{oliveira2022circor}. \Cref{fig:synthetic-murmur} is one fixed 10~s
+showcase: a high-pitch, grade-3, diamond-shaped holosystolic murmur with
+speech-like interference at an input SNR of \(-2.00\)~dB. The orange spans and
+red diamonds are ground-truth overlays placed at the same injected times in
+all four rows; they are not murmur detections produced by DMR-PG.
+
+% Exact source: synthetic_experiment_metrics.csv,
+% scenario=murmur_diamond_high_speech.
+These values are computed against the known clean signals, rather than read
+from the plot; they are the rounded entries for this fixed trial in the
+generated metrics CSV included with the report source. Relative to
+bandpass-only, DMR-PG raises SNR from \(-2.00\) to 3.80~dB and reduces
+background RMSE, normalized by the bandpass-only value, from 1.000 to 0.424.
+S1/S2 transient-energy fidelity \(1-\lvert E_{\mathrm{out}}/E_{\mathrm{clean}}
+-1\rvert\) rises from 0.385 to 0.937. Over the injected murmur intervals,
+energy fidelity improves from 0.304 to 0.658, although waveform correlation
+decreases from 0.546 to 0.424. Thus, DMR-PG preserves event timing and
+transient energy better than the stochastic murmur texture; neither these
+ground-truth simulation metrics nor the figure establish clinical
+murmur-detection accuracy.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.68\linewidth]{00_simple_murmur_waveform.png}
+\caption{Controlled murmur showcase described in the text. Orange spans and
+red diamonds show the injected murmur intervals and peak times on every row;
+they are ground-truth annotations, not estimated detections. DMR-PG improves
+SNR by 5.80~dB and transient preservation to 0.937, while its murmur waveform
+correlation is 0.424 and energy fidelity is 0.658.}
+\label{fig:synthetic-murmur}
+\end{figure}
+
+%% -----------------------------------------------------------------------
+%% Section 6: Conclusion
+%% -----------------------------------------------------------------------
+\section{Conclusion}
+We presented DMR-PG, a convex first-order denoiser with overlapping group
+sparsity. Its monotone core has separable updates with provable descent,
+convergence, and a linear objective rate. The real speaking data support
+attenuation with high envelope retention, but not an SNR or clinical claim.
+In the controlled murmur example, DMR-PG improves SNR and transient
+preservation while only moderately preserving the exact murmur waveform. It
+is a denoising--preservation compromise, not a clinically validated murmur
+system.\footnote{Code and experiment scripts:
+\url{https://github.com/ArtieXu/heart_sound_denoising_repo}.}
+
+
+% Citations do not count toward the page limit.
+\bibliographystyle{plainnat}
+
+\begin{thebibliography}{99}
+
+\bibitem[Beck and Teboulle(2009)]{beck2009fista}
+A. Beck and M. Teboulle.
+\newblock A fast iterative shrinkage-thresholding algorithm for linear inverse problems.
+\newblock \textit{SIAM Journal on Imaging Sciences}, 2(1):183--202, 2009.
+
+\bibitem[Chen and Selesnick(2014)]{chen2014group}
+P.-Y. Chen and I. W. Selesnick.
+\newblock Group-sparse signal denoising: non-convex regularization, convex optimization.
+\newblock \textit{IEEE Transactions on Signal Processing}, 62(13):3464--3478, 2014.
+
+\bibitem[Deng and Han(2018)]{deng2018heart}
+S.-W. Deng and J.-Q. Han.
+\newblock Adaptive overlapping-group sparse denoising for heart sound signals.
+\newblock \textit{Biomedical Signal Processing and Control}, 40:49--57, 2018.
+
+\bibitem[Huber(1964)]{huber1964}
+P. J. Huber.
+\newblock Robust estimation of a location parameter.
+\newblock \textit{The Annals of Mathematical Statistics}, 35(1):73--101, 1964.
+
+\bibitem[Liu et al.(2016)]{liu2016}
+C. Liu et al.
+\newblock An open access database for the evaluation of heart sound algorithms.
+\newblock \textit{Physiological Measurement}, 37(12):2181--2213, 2016.
+
+\bibitem[O'Donoghue and Candes(2015)]{odonoghue2015}
+B. O'Donoghue and E. Candes.
+\newblock Adaptive restart for accelerated gradient schemes.
+\newblock \textit{Foundations of Computational Mathematics}, 15:715--732, 2015.
+
+\bibitem[Parikh and Boyd(2014)]{parikh2014}
+N. Parikh and S. Boyd.
+\newblock Proximal algorithms.
+\newblock \textit{Foundations and Trends in Optimization}, 1(3):127--239, 2014.
+
+\bibitem[Selesnick and Chen(2013)]{selesnick2013}
+I. W. Selesnick and P.-Y. Chen.
+\newblock Total variation denoising with overlapping group sparsity.
+\newblock In \textit{IEEE ICASSP}, pages 5696--5700, 2013.
+
+\bibitem[Oliveira et al.(2022)]{oliveira2022circor}
+J. Oliveira, F. Renna, P. Dias Costa, M. Nogueira, C. Oliveira,
+C. Ferreira, A. Jorge, S. Mattos, T. Hatem, T. Tavares, A. Elola,
+A. Bahrami Rad, R. Sameni, G. D. Clifford, and M. T. Coimbra.
+\newblock The CirCor DigiScope Dataset: From murmur detection to murmur classification.
+\newblock \textit{IEEE Journal of Biomedical and Health Informatics}, 2022.
+\newblock doi:10.1109/JBHI.2021.3137048.
+
+
+
+\end{thebibliography}
+
+\end{document}
