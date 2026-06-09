@@ -1,0 +1,320 @@
+{
+  "calibration_specs": [
+    {
+      "name": "cal_early_med_speech",
+      "config": {
+        "timing": "early_systolic",
+        "shape": "decrescendo",
+        "pitch": "medium",
+        "quality": "harsh",
+        "grade": 2,
+        "envelope_power": 1.5
+      },
+      "noise_kind": "speech_motion",
+      "snr_db": -2.0,
+      "seed": 110
+    },
+    {
+      "name": "cal_holo_low_walk",
+      "config": {
+        "timing": "holosystolic",
+        "shape": "plateau",
+        "pitch": "low",
+        "quality": "blowing",
+        "grade": 2,
+        "envelope_power": 1.5
+      },
+      "noise_kind": "walking_impulse",
+      "snr_db": -3.0,
+      "seed": 120
+    },
+    {
+      "name": "cal_holo_high_speech",
+      "config": {
+        "timing": "holosystolic",
+        "shape": "diamond",
+        "pitch": "high",
+        "quality": "harsh",
+        "grade": 3,
+        "envelope_power": 1.5
+      },
+      "noise_kind": "speech_motion",
+      "snr_db": -4.0,
+      "seed": 130
+    },
+    {
+      "name": "cal_mid_musical_white",
+      "config": {
+        "timing": "mid_systolic",
+        "shape": "diamond",
+        "pitch": "high",
+        "quality": "musical",
+        "grade": 1,
+        "envelope_power": 1.5
+      },
+      "noise_kind": "white",
+      "snr_db": -1.5,
+      "seed": 140
+    },
+    {
+      "name": "cal_early_dia_high",
+      "config": {
+        "timing": "early_diastolic",
+        "shape": "decrescendo",
+        "pitch": "high",
+        "quality": "blowing",
+        "grade": 2,
+        "envelope_power": 1.5
+      },
+      "noise_kind": "speech_motion",
+      "snr_db": -2.5,
+      "seed": 150
+    },
+    {
+      "name": "cal_holodia_low_walk",
+      "config": {
+        "timing": "holodiastolic",
+        "shape": "plateau",
+        "pitch": "low",
+        "quality": "blowing",
+        "grade": 3,
+        "envelope_power": 1.5
+      },
+      "noise_kind": "walking_impulse",
+      "snr_db": -3.5,
+      "seed": 160
+    },
+    {
+      "name": "cal_late_med_white",
+      "config": {
+        "timing": "late_systolic",
+        "shape": "crescendo",
+        "pitch": "medium",
+        "quality": "harsh",
+        "grade": 2,
+        "envelope_power": 1.5
+      },
+      "noise_kind": "white",
+      "snr_db": -3.0,
+      "seed": 170
+    },
+    {
+      "name": "cal_middia_low_speech",
+      "config": {
+        "timing": "mid_diastolic",
+        "shape": "diamond",
+        "pitch": "low",
+        "quality": "blowing",
+        "grade": 1,
+        "envelope_power": 1.5
+      },
+      "noise_kind": "speech_motion",
+      "snr_db": -2.0,
+      "seed": 180
+    }
+  ],
+  "holdout_specs": [
+    {
+      "name": "hold_early_low_speech",
+      "config": {
+        "timing": "early_systolic",
+        "shape": "crescendo",
+        "pitch": "low",
+        "quality": "blowing",
+        "grade": 1,
+        "envelope_power": 1.5
+      },
+      "noise_kind": "speech_motion",
+      "snr_db": -1.0,
+      "seed": 211
+    },
+    {
+      "name": "hold_late_med_white",
+      "config": {
+        "timing": "late_systolic",
+        "shape": "plateau",
+        "pitch": "medium",
+        "quality": "harsh",
+        "grade": 2,
+        "envelope_power": 1.5
+      },
+      "noise_kind": "white",
+      "snr_db": -2.0,
+      "seed": 212
+    },
+    {
+      "name": "hold_holo_high_walk",
+      "config": {
+        "timing": "holosystolic",
+        "shape": "diamond",
+        "pitch": "high",
+        "quality": "harsh",
+        "grade": 3,
+        "envelope_power": 1.5
+      },
+      "noise_kind": "walking_impulse",
+      "snr_db": -4.0,
+      "seed": 213
+    },
+    {
+      "name": "hold_mid_musical_speech",
+      "config": {
+        "timing": "mid_systolic",
+        "shape": "diamond",
+        "pitch": "high",
+        "quality": "musical",
+        "grade": 1,
+        "envelope_power": 1.5
+      },
+      "noise_kind": "speech_motion",
+      "snr_db": -2.5,
+      "seed": 214
+    },
+    {
+      "name": "hold_earlydia_high_speech",
+      "config": {
+        "timing": "early_diastolic",
+        "shape": "decrescendo",
+        "pitch": "high",
+        "quality": "blowing",
+        "grade": 2,
+        "envelope_power": 1.5
+      },
+      "noise_kind": "speech_motion",
+      "snr_db": -3.0,
+      "seed": 215
+    },
+    {
+      "name": "hold_middia_med_white",
+      "config": {
+        "timing": "mid_diastolic",
+        "shape": "diamond",
+        "pitch": "medium",
+        "quality": "harsh",
+        "grade": 2,
+        "envelope_power": 1.5
+      },
+      "noise_kind": "white",
+      "snr_db": -2.0,
+      "seed": 216
+    },
+    {
+      "name": "hold_holodia_low_walk",
+      "config": {
+        "timing": "holodiastolic",
+        "shape": "plateau",
+        "pitch": "low",
+        "quality": "blowing",
+        "grade": 3,
+        "envelope_power": 1.5
+      },
+      "noise_kind": "walking_impulse",
+      "snr_db": -4.0,
+      "seed": 217
+    },
+    {
+      "name": "hold_early_med_hard",
+      "config": {
+        "timing": "early_systolic",
+        "shape": "decrescendo",
+        "pitch": "medium",
+        "quality": "harsh",
+        "grade": 2,
+        "envelope_power": 1.5
+      },
+      "noise_kind": "speech_motion",
+      "snr_db": -5.0,
+      "seed": 218
+    },
+    {
+      "name": "hold_holo_low_white",
+      "config": {
+        "timing": "holosystolic",
+        "shape": "plateau",
+        "pitch": "low",
+        "quality": "blowing",
+        "grade": 2,
+        "envelope_power": 1.5
+      },
+      "noise_kind": "white",
+      "snr_db": -3.0,
+      "seed": 219
+    },
+    {
+      "name": "hold_late_high_musical",
+      "config": {
+        "timing": "late_systolic",
+        "shape": "crescendo",
+        "pitch": "high",
+        "quality": "musical",
+        "grade": 1,
+        "envelope_power": 1.5
+      },
+      "noise_kind": "speech_motion",
+      "snr_db": -2.0,
+      "seed": 220
+    },
+    {
+      "name": "hold_earlydia_med_walk",
+      "config": {
+        "timing": "early_diastolic",
+        "shape": "decrescendo",
+        "pitch": "medium",
+        "quality": "harsh",
+        "grade": 3,
+        "envelope_power": 1.5
+      },
+      "noise_kind": "walking_impulse",
+      "snr_db": -3.5,
+      "seed": 221
+    },
+    {
+      "name": "hold_holodia_high_white",
+      "config": {
+        "timing": "holodiastolic",
+        "shape": "plateau",
+        "pitch": "high",
+        "quality": "blowing",
+        "grade": 2,
+        "envelope_power": 1.5
+      },
+      "noise_kind": "white",
+      "snr_db": -2.5,
+      "seed": 222
+    }
+  ],
+  "models": {
+    "raw_bandpass": null,
+    "recommended": {
+      "lam_g": 0.04,
+      "K": 32,
+      "eps": 0.001,
+      "max_iter": 60
+    },
+    "waveform_priority": {
+      "lam_g": 0.02,
+      "K": 32,
+      "eps": 0.001,
+      "max_iter": 60
+    },
+    "aggressive_snr": {
+      "lam_g": 0.08,
+      "K": 28,
+      "eps": 0.001,
+      "max_iter": 60
+    },
+    "current_grid_winner": {
+      "lam_g": 0.15,
+      "K": 16,
+      "eps": 0.001,
+      "max_iter": 60
+    }
+  },
+  "selection_constraints": {
+    "mean_diagnostic_corr_min": 0.3,
+    "mean_diagnostic_envelope_corr_min": 0.3,
+    "mean_diagnostic_energy_fidelity_min": 0.35,
+    "mean_transient_preservation_min": 0.7,
+    "min_case_snr_gain_db": 0.5
+  }
+}

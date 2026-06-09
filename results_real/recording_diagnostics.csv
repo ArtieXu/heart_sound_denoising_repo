@@ -1,0 +1,6 @@
+session_id,status,source_file,duration_s,fs_hz,dev2_raw_std,dev2_hard_clip_fraction,qc_pass,qc_reason,dev2_clip_value,dev2_scale_value
+resting_1,resting,2MIC/sitting quiet/1/sit_quiet.npz,467.0,4000.0,19.65848160501257,0.0,True,pass,72.0,64.000000000001
+resting_2,resting,2MIC/sitting quiet/2/sit_quiet.npz,312.0,4000.0,3002.3817941646594,0.0006538461538461538,False,hard ADC clipping in dev2,29688.00499999989,4906.070000000066
+walking_1,walking,2MIC/walking/1/walking.npz,116.0,4000.0,123.5671632738563,0.0,True,pass,438.0,394.000000000001
+walking_2,walking,2MIC/walking/2/walking.npz,125.0,4000.0,191.08408033390887,0.0,True,pass,679.0,607.000000000001
+speaking_1,speaking,2MIC/talking/talking.npz,362.0,4000.0,27.517073667573598,0.0,True,pass,99.0,86.000000000001

@@ -1,0 +1,38 @@
+\documentclass[12pt]{article}
+\usepackage[margin=0.88in]{geometry}
+\usepackage{macros}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,float}
+\usepackage[labelfont=bf]{caption}
+\usepackage{natbib}
+\usepackage{hyperref}
+\hypersetup{hidelinks}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\newtheorem{theorem}{Theorem}
+\graphicspath{{./}{results_final/figures/}}
+
+\begin{document}
+{\parindent 0pt EE 596 -- First-order methods in optimization \hfill UW, Spring 2026 \vskip 0.1in}
+\begin{center}
+{\large\bf Final Report Draft Sections}\vspace{0.2em}\\
+{\Large\bf First-Order Denoising for Wearable Heart-Sound Monitoring}
+\end{center}
+\vspace{-0.5em}\rule{\textwidth}{0.6pt}
+
+\section{Introduction and problem statement}
+Wearable electronic stethoscopes can record phonocardiogram signals continuously, but the chest microphone also captures speech, walking/contact artifacts, and ambient noise.  The core risk is not merely low SNR: clinically relevant deviations such as murmurs or extra heart sounds should not be treated as noise simply because they differ from a quiet reference recording.  We therefore reconstruct the latent heart-sound signal using a weak reference prior, a sparse-derivative prior, and a first-order solver designed for one-dimensional time series.
+
+\input{reports/final_report_theory_section.tex}
+\input{reports/final_report_experiments_section.tex}
+
+\clearpage
+\renewcommand{\refname}{References}
+\begin{thebibliography}{99}
+\bibitem[Beck and Teboulle(2009)]{beck2009fista} A. Beck and M. Teboulle. A fast iterative shrinkage-thresholding algorithm for linear inverse problems. \textit{SIAM Journal on Imaging Sciences}, 2009.
+\bibitem[Chen and Selesnick(2014)]{chen2014group} P.-Y. Chen and I. W. Selesnick. Group-sparse signal denoising. \textit{IEEE Transactions on Signal Processing}, 2014.
+\bibitem[Deng and Han(2018)]{deng2018adaptive} S.-W. Deng and J.-Q. Han. Adaptive overlapping-group sparse denoising for heart sound signals. \textit{Biomedical Signal Processing and Control}, 2018.
+\bibitem[Huber(1964)]{huber1964robust} P. J. Huber. Robust estimation of a location parameter. \textit{Annals of Mathematical Statistics}, 1964.
+\bibitem[O'Donoghue and Candes(2015)]{odonoghue2015restart} B. O'Donoghue and E. Candes. Adaptive restart for accelerated gradient schemes. \textit{Foundations of Computational Mathematics}, 2015.
+\bibitem[Selesnick and Chen(2013)]{selesnick2013ogs} I. W. Selesnick and P.-Y. Chen. Total variation denoising with overlapping group sparsity. \textit{IEEE ICASSP}, 2013.
+\end{thebibliography}
+\end{document}

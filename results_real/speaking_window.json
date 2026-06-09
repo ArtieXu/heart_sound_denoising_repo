@@ -1,0 +1,16 @@
+{
+  "session_id": "speaking_1",
+  "source_file": "2MIC/talking/talking.npz",
+  "channel": "dev2",
+  "selection_rule": "NPZ window beginning at the representative 10 s speaking segment",
+  "session_start_s": 290.0,
+  "shown_duration_s": 8.0,
+  "shown_range": "complete 8 s NPZ window",
+  "raw_timeseries_units": "ADC counts",
+  "raw_spectrogram_processing": "robust scale only; no bandpass",
+  "window_index": 290,
+  "window_start_us": 1778304864613500,
+  "window_end_us": 1778304872613250,
+  "window_duration_s": 8.0,
+  "window_step_s": 1.0
+}

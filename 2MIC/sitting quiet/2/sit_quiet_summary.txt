@@ -1,0 +1,46 @@
+NPZ summary
+===========
+
+file               : out\windows\sit_quiet.npz
+size               : 14.81 MB
+session            : sit_quiet
+source_csv         : out\aligned\sit_quiet\aligned_signal.csv
+
+Sampling
+--------
+sample_interval_us : 250
+sample_rate_hz     : 4000.0
+
+Window
+------
+window_duration_s  : 8.0
+window_step_s      : 1.0
+win_len (samples)  : 32000
+n_windows          : 305
+
+Time coverage
+-------------
+first_t0_us        : 1778304065768250
+last_t1_us         : 1778304377768000
+unique_duration_s  : 312.000  (= last_t1 - first_t0, no double-count)
+total_csv_rows     : 1251085
+total_csv_duration_s: 312.771
+
+NPZ fields
+----------
+x_dev1     : (305, 32000)  float32  dev1 windowed samples
+x_dev2     : (305, 32000)  float32  dev2 windowed samples
+t_rel_us   : (32000,)              int64    in-window relative time [0, 250, 500, ...]
+t0_us      : (305,)            int64    each window's start wall_epoch_us
+t1_us      : (305,)            int64    each window's last-sample wall_epoch_us
+window_idx : (305,)            int32    sequential window index 0..304
+meta       : dict (object)             configuration + statistics
+
+Loading example
+---------------
+  import numpy as np
+  d = np.load('out/windows/sit_quiet.npz', allow_pickle=True)
+  x1 = d['x_dev1']                     # (305, 32000)
+  x2 = d['x_dev2']
+  t_abs = d['t0_us'][i] + d['t_rel_us']  # absolute wall_epoch_us axis of window i
+  meta  = d['meta'].item()

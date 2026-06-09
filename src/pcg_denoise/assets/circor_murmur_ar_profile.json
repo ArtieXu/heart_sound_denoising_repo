@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "source_dataset": "CirCor DigiScope Phonocardiogram Dataset v1.0.3",
+  "source_doi": "10.13026/tshs-mw03",
+  "license": "Open Data Commons Attribution License v1.0",
+  "canonical_fs_hz": 1000,
+  "fit_band_hz": [
+    20.0,
+    300.0
+  ],
+  "ar_order": 12,
+  "fit_method": "record-balanced Yule-Walker LPC with 1 percent diagonal loading",
+  "source_records": [
+    "13918_TV",
+    "14241_PV",
+    "46778_MV",
+    "49824_PV",
+    "50221_MV",
+    "57700_PV",
+    "85132_PV",
+    "49595_AV",
+    "49754_PV",
+    "50238_MV",
+    "50734_MV",
+    "84714_AV",
+    "84857_MV",
+    "9979_TV",
+    "49966_MV",
+    "50056_PV",
+    "69120_PV",
+    "85172_PV"
+  ],
+  "profiles": {
+    "low": {
+      "denominator": [
+        1.0,
+        -1.5950150489251738,
+        1.6282751415434742,
+        -1.089319478234711,
+        0.3646005925642762,
+        0.304082119276695,
+        -0.4637310230850156,
+        0.2556445475684832,
+        0.05518516597111845,
+        -0.23580038079864618,
+        0.2430793366449477,
+        -0.14823742367256015,
+        0.08994425642842792
+      ],
+      "spectral_centroid_hz": 117.98285952114863,
+      "record_count": 7,
+      "segment_count": 107,
+      "maximum_pole_radius": 0.8820371780872961
+    },
+    "medium": {
+      "denominator": [
+        1.0,
+        -1.7249175260366036,
+        1.9821874518913052,
+        -1.3697884024851072,
+        0.44294876736045263,
+        0.43169699221341323,
+        -0.6675296830597977,
+        0.4599375697905918,
+        0.06414935823926077,
+        -0.32534390352451215,
+        0.34141362242870393,
+        -0.18798820346228978,
+        0.07489292224277667
+      ],
+      "spectral_centroid_hz": 132.09928404366835,
+      "record_count": 6,
+      "segment_count": 191,
+      "maximum_pole_radius": 0.8751393773442421
+    },
+    "high": {
+      "denominator": [
+        1.0,
+        -1.5902351632392477,
+        1.7995755613353763,
+        -1.1347452725002642,
+        0.30090300357839217,
+        0.4200600375222195,
+        -0.5342384197829184,
+        0.282043168495359,
+        0.11409416730337654,
+        -0.3095630374071495,
+        0.2651329974557574,
+        -0.10828012382776395,
+        0.0060126858754284
+      ],
+      "spectral_centroid_hz": 147.16946304813652,
+      "record_count": 5,
+      "segment_count": 54,
+      "maximum_pole_radius": 0.8755625241606423
+    }
+  },
+  "synthesis_relative_rms_by_grade": {
+    "1": 0.18,
+    "2": 0.3,
+    "3": 0.48
+  },
+  "notes": "AR coefficients are fitted only to annotated cardiac-state intervals. Levine grade is not an amplitude calibration, so synthesis RMS controls are conservative monotone values rather than direct loudness estimates."
+}

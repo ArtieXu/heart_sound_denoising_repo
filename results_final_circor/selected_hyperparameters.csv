@@ -1,0 +1,2 @@
+lam_g,K,lam_r,delta,eps,max_iter,snr_improvement_db,diagnostic_preservation,transient_preservation,cycle_consistency,periodicity_score,background_error_ratio,score_snr,score_diag,score_trans,score_cycle,score_bg,weighted_score,pareto
+0.15,8,0.003,0.1,0.001,25,6.31977297733312,0.3000039023380301,0.815230758549686,-0.00943612231137824,0.8350732184356315,0.38994057294780926,0.9994501223324233,0.8699436436600512,0.9931180447526435,0.5727730388984595,0.8806717164602696,0.8983108903505254,True
